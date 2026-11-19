@@ -44,7 +44,20 @@ public class GradingCategory
             numerator += assignments.get(i).getGrade();
         }
         double average = (numerator / assignments.size());
+        if(!Double.isFinite(average))
+        {
+            throw new IllegalStateException("Cannot calculate a finite category average.");
+        }
         return average;
+    }
+
+    public boolean hasAssignments()
+    {
+        if(assignments.size() == 0)
+        {
+            return false;
+        }
+        return true;
     }
 
     public void setName(String newName)
@@ -59,7 +72,7 @@ public class GradingCategory
 
     public void setWeight(double newWeight)
     {
-        if(newWeight < 0 || newWeight > 100)
+        if(!Double.isFinite(newWeight) || newWeight < 0 || newWeight > 100)
         {
             throw new IllegalArgumentException("Weight can only be range from 0 - 100");
         }

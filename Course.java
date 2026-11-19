@@ -5,18 +5,160 @@ public class Course
 {
     private int id;
     private String name;
-    private int credits;
+    private double credits;
     private List<GradingCategory> gradingCategory;
 
-    public Course(String name, int credits)
+    public Course(String name, double credits)
     {
         this.name = name;
-        this.credits = credits;
         this.gradingCategory = new ArrayList<>();
+        setCredit(credits);
+    }
+
+    public void addGradingCategory(GradingCategory a)
+    {
+        gradingCategory.add(a);
+    }
+
+    public void removeGradingCategory(int categoryNum)
+    {
+        for(int i = 0; i < gradingCategory.size(); i++)
+        {
+            if(gradingCategory.get(i).getID() == categoryNum)
+            {
+                gradingCategory.remove(i);
+                break;
+            }
+        }
+    }
+
+    public double calculateGrade()
+    {
+        double numerator = 0;
+        double denominator = 0;
+        for(int i = 0; i < gradingCategory.size(); i++)
+        {
+            GradingCategory category = gradingCategory.get(i);
+            if(!category.hasAssignments() || category.getWeight() == 0)
+            {
+                continue;
+            }
+            numerator += category.calculateAverage() * category.getWeight();
+            denominator += category.getWeight();
+        }
+        if(denominator == 0 || !Double.isFinite(denominator))
+        {
+            throw new IllegalStateException("Cannot calculate a course grade without graded categories with positive weight.");
+        }
+        double grade = numerator / denominator;
+        if(!Double.isFinite(grade))
+        {
+            throw new IllegalStateException("Cannot calculate a finite course grade.");
+        }
+        return grade;
+    }
+
+    public boolean hasGrade()
+    {
+        for(int i = 0; i < gradingCategory.size(); i++)
+        {
+            GradingCategory category = gradingCategory.get(i);
+            if(category.hasAssignments() && category.getWeight() > 0)
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public double getGPA()
+    {
+        double tempAVG = calculateGrade();
+        if(!Double.isFinite(tempAVG))
+        {
+            throw new IllegalStateException("Cannot calculate GPA from a non-finite course average.");
+        }
+        if(tempAVG >= 95)
+        {
+            return 4.00;
+        }
+        else if(tempAVG >= 90)
+        {
+            return 3.70;
+        }
+        else if(tempAVG >= 87)
+        {
+            return 3.30;
+        }
+        else if(tempAVG >= 83)
+        {
+            return 3.00;
+        }
+        else if(tempAVG >= 80)
+        {
+            return 2.70;
+        }
+        else if(tempAVG >= 77)
+        {
+            return 2.30;
+        }
+        else if(tempAVG >= 73)
+        {
+            return 2.00;
+        }
+        else if(tempAVG >= 70)
+        {
+            return 1.70;
+        }
+        else if(tempAVG >= 67)
+        {
+            return 1.30;
+        }
+        else if(tempAVG >= 63)
+        {
+            return 1.00;
+        }
+        else if(tempAVG >= 60)
+        {
+            return 0.70;
+        }
+        else
+        {
+            return 0.00;
+        }
+    }
+
+    public void setName(String newName)
+    {
+        name = newName;
+    }
+
+    public String getName()
+    {
+        return name;
+    }
+
+    public void setCredit(double cred)
+    {
+        if(!Double.isFinite(cred) || cred <= 0)
+        {
+            throw new IllegalArgumentException("Credits must be a positive finite number.");
+        }
+        credits = cred;
+    }
+
+    public double getCredit()
+    {
+        return credits;
     }
 
     public void setID(int id)
     {
         this.id = id;
+    }
+
+    public int getID()
+    {
+        return id;
     }
 }

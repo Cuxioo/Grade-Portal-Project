@@ -14,12 +14,32 @@ public class Assignment
         this.pointsPossible = pointsPossible;
     }
 
+    public void setPointsEarned(double newPoints)
+    {
+        setGrade(newPoints, pointsPossible);
+    }
+
+    public double getPointsEarned()
+    {
+        return pointsEarned;
+    }
+
+    public void setPointsPossible(double newPoints)
+    {
+        setGrade(pointsEarned, newPoints);
+    }
+
+    public double getPointsPossible()
+    {
+        return pointsPossible;
+    }
+
     public String getName()
     {
         return name;
     }
 
-    public void setname(String newName)
+    public void setName(String newName)
     {
         this.name = newName;
     }
@@ -39,11 +59,15 @@ public class Assignment
 
     public double getGrade(double points, double total)
     {
-        if(total == 0 || points < 0 || total < 0)
+        if(!Double.isFinite(points) || !Double.isFinite(total) || points < 0 || total <= 0)
         {
             throw new IllegalArgumentException("Your grade isnt valid.");
         }
         double score = (points / total) * 100;
+        if(!Double.isFinite(score))
+        {
+            throw new IllegalArgumentException("Your grade isnt valid.");
+        }
         return score;
     }
 
