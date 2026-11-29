@@ -1,3 +1,4 @@
+
 public class Assignment 
 {
     private int id;
@@ -69,6 +70,11 @@ public class Assignment
             throw new IllegalArgumentException("Your grade isnt valid.");
         }
         return score;
+    }
+
+    public void setID(int id)
+    {
+        this.id = id;
     }
 
     public int getID()

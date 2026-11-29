@@ -1,3 +1,4 @@
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -18,6 +19,11 @@ public class Semester
         Course course = new Course(courseName, credits);
         courses.add(course);
         return course;
+    }
+
+    public void addCourse(Course course)
+    {
+        courses.add(course);
     }
 
     public void removeCourse(int courseNum)

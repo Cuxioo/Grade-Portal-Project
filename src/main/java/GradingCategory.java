@@ -1,3 +1,4 @@
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -87,5 +88,10 @@ public class GradingCategory
     public int getID()
     {
         return id;
+    }
+
+    public void setID(int id)
+    {
+        this.id = id;
     }
 }

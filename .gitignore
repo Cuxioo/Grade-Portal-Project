@@ -1,0 +1,15 @@
+target/
+*.class
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+.vscode/
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+*.log
+.env
+installer-output/
+dist/
