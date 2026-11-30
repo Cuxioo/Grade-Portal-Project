@@ -11,6 +11,7 @@ public class Course
 
     public Course(String name, double credits)
     {
+        validateName(name);
         this.name = name;
         this.gradingCategory = new ArrayList<>();
         setCredit(credits);
@@ -18,6 +19,8 @@ public class Course
 
     public void addGradingCategory(GradingCategory a)
     {
+        validateCategory(a);
+        validateCategoryWeight(a);
         gradingCategory.add(a);
     }
 
@@ -70,6 +73,52 @@ public class Course
             }
         }
         return false;
+    }
+
+    public double getTotalCategoryWeight()
+    {
+        double weight = 0;
+        for (GradingCategory category : gradingCategory)
+        {
+            weight += category.getWeight();
+        }
+        return weight;
+    }
+
+    public void validateCategoryWeight(GradingCategory category)
+    {
+        double weight = getTotalCategoryWeight();
+        if(weight + category.getWeight() > 100)
+        {
+            throw new IllegalArgumentException("Weight is not valid, exceeds 100%");
+        }
+    }
+
+    public void updateCategoryWeight(GradingCategory category, double newWeight)
+    {  
+        category.setWeight(newWeight);
+        validateCategoryWeight(category);
+    }
+
+    public void validateCategory(GradingCategory category)
+    {
+        if(category == null)
+        {
+            throw new NullPointerException("This category is empty.");
+        }
+
+        if(gradingCategory.contains(category))
+        {
+            throw new IllegalArgumentException("This course already contains this category.");
+        }
+    }
+
+    public void validateName(String name)
+    {
+        if(name == null || name.isBlank())
+        {
+            throw new IllegalArgumentException("Invalid name.");
+        }
     }
 
     public double getGPA()
