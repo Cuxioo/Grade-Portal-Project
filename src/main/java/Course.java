@@ -26,14 +26,20 @@ public class Course
 
     public void removeGradingCategory(int categoryNum)
     {
+        GradingCategory category = getCategoryByID(categoryNum);
+        gradingCategory.remove(category);
+    }
+
+    public GradingCategory getCategoryByID(int id)
+    {
         for(int i = 0; i < gradingCategory.size(); i++)
         {
-            if(gradingCategory.get(i).getID() == categoryNum)
+            if(gradingCategory.get(i).getID() == id)
             {
-                gradingCategory.remove(i);
-                break;
+                return gradingCategory.get(i);
             }
         }
+        throw new IllegalArgumentException("Invalid id");
     }
 
     public double calculateGrade()
@@ -96,21 +102,46 @@ public class Course
 
     public void updateCategoryWeight(GradingCategory category, double newWeight)
     {  
+        validateCategoryUpdate(category, newWeight);
         category.setWeight(newWeight);
-        validateCategoryWeight(category);
     }
 
     public void validateCategory(GradingCategory category)
     {
         if(category == null)
         {
-            throw new NullPointerException("This category is empty.");
+            throw new IllegalArgumentException("This category is empty.");
         }
 
         if(gradingCategory.contains(category))
         {
             throw new IllegalArgumentException("This course already contains this category.");
         }
+    }
+
+    public void validateCategoryUpdate(GradingCategory category, double newWeight)
+    {
+        if(category == null)
+        {
+            throw new NullPointerException("This category is empty.");
+        }
+
+        if(!gradingCategory.contains(category))
+        {
+            throw new IllegalArgumentException("This category doesnt exist in the course");
+        }
+
+        if(!Double.isFinite(newWeight) || newWeight < 0 || newWeight > 100)
+        {
+            throw new IllegalArgumentException("The weight is invalid");
+        }
+
+        double weightTotal = getTotalCategoryWeight() - category.getWeight() + newWeight;
+        if(weightTotal > 100)
+        {
+            throw new IllegalArgumentException("Weight exceeds 100%");
+        }
+
     }
 
     public void validateName(String name)
@@ -180,6 +211,7 @@ public class Course
 
     public void setName(String newName)
     {
+        validateName(newName);
         name = newName;
     }
 

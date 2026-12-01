@@ -11,6 +11,7 @@ public class GradingCategory
 
     public GradingCategory(String name, double weight)
     {
+        validateName(name);
         setWeight(weight);
         this.name = name;
         this.assignments = new ArrayList<>();
@@ -18,19 +19,55 @@ public class GradingCategory
 
     public void addAssignment(Assignment a)
     {
+        validateAssignment(a);
         assignments.add(a);
     }
 
     public void deleteAssignment(int assignmentNum)
     {
+        Assignment assignment = getAssignmentByID(assignmentNum);
+        assignments.remove(assignment);
+    }
+
+    public void validateName(String name)
+    {
+        if(name == null || name.isBlank())
+        {
+            throw new IllegalArgumentException("Invalid name.");
+        }
+    }
+
+    public void validateWeight(double weight)
+    {
+        if(!Double.isFinite(weight) || weight < 0 || weight > 100)
+        {
+            throw new IllegalArgumentException("Weight can only be range from 0 - 100");
+        }
+    }
+
+    public void validateAssignment(Assignment assignment)
+    {
+        if(assignment == null)
+        {
+            throw new IllegalArgumentException("This assignment is empty");
+        }
+
+        if(assignments.contains(assignment))
+        {
+            throw new IllegalArgumentException("This category already contains this assignment");
+        }
+    }
+
+    public Assignment getAssignmentByID(int id)
+    {
         for(int i = 0; i < assignments.size(); i++)
         {
-            if(assignments.get(i).getID() == assignmentNum)
+            if(assignments.get(i).getID() == id)
             {
-                assignments.remove(i);
-                break;
+                return assignments.get(i);
             }
         }
+        throw new IllegalArgumentException("Invalid id");
     }
 
     public double calculateAverage()
@@ -63,6 +100,7 @@ public class GradingCategory
 
     public void setName(String newName)
     {
+        validateName(newName);
         this.name = newName;
     }
 
@@ -73,10 +111,7 @@ public class GradingCategory
 
     public void setWeight(double newWeight)
     {
-        if(!Double.isFinite(newWeight) || newWeight < 0 || newWeight > 100)
-        {
-            throw new IllegalArgumentException("Weight can only be range from 0 - 100");
-        }
+        validateWeight(newWeight);
         this.weight = newWeight;
     }
 
