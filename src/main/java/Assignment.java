@@ -9,10 +9,30 @@ public class Assignment
 
     public Assignment(String name, double pointsEarned, double pointsPossible)
     {
-        this.grade = getGrade(pointsEarned, pointsPossible);
+        validateName(name);
+        setGrade(pointsEarned, pointsPossible);
         this.name = name;
-        this.pointsEarned = pointsEarned;
-        this.pointsPossible = pointsPossible;
+    }
+
+    public void validateName(String name)
+    {
+        if(name == null || name.isBlank())
+        {
+            throw new IllegalArgumentException("Invalid name");
+        }
+    }
+
+    public void validatePoints(double pointsEarned, double pointsPossible)
+    {
+        if(!Double.isFinite(pointsEarned) || !Double.isFinite(pointsPossible) || pointsEarned < 0 || pointsPossible <= 0)
+        {
+            throw new IllegalArgumentException("Your grade isnt valid.");
+        }
+        double score = (pointsEarned / pointsPossible) * 100;
+        if(!Double.isFinite(score))
+        {
+            throw new IllegalArgumentException("Your grade isnt valid.");
+        }
     }
 
     public void setPointsEarned(double newPoints)
@@ -42,6 +62,7 @@ public class Assignment
 
     public void setName(String newName)
     {
+        validateName(newName);
         this.name = newName;
     }
 
@@ -60,16 +81,8 @@ public class Assignment
 
     public double getGrade(double points, double total)
     {
-        if(!Double.isFinite(points) || !Double.isFinite(total) || points < 0 || total <= 0)
-        {
-            throw new IllegalArgumentException("Your grade isnt valid.");
-        }
-        double score = (points / total) * 100;
-        if(!Double.isFinite(score))
-        {
-            throw new IllegalArgumentException("Your grade isnt valid.");
-        }
-        return score;
+        validatePoints(points, total);
+        return (points / total) * 100;
     }
 
     public void setID(int id)

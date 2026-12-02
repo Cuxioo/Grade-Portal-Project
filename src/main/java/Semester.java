@@ -10,32 +10,62 @@ public class Semester
 
     public Semester(String name)
     {
+        validateName(name);
         this.name = name;
         this.courses = new ArrayList<>();
+    }
+
+    public void validateName(String name)
+    {
+        if(name == null || name.isBlank())
+        {
+            throw new IllegalArgumentException("Invalid name");
+        }
     }
 
     public Course addCourse(String courseName, int credits)
     {
         Course course = new Course(courseName, credits);
+        validateCourse(course);
         courses.add(course);
         return course;
     }
 
     public void addCourse(Course course)
     {
+        validateCourse(course);
         courses.add(course);
     }
 
     public void removeCourse(int courseNum)
     {
+        Course course = getCourseByID(courseNum);
+        courses.remove(course);
+    }
+
+    public void validateCourse(Course course)
+    {
+        if(course == null)
+        {
+            throw new IllegalArgumentException("This course is empty");
+        }
+        
+        if(courses.contains(course))
+        {
+            throw new IllegalArgumentException("This semester already contains this course");
+        }
+    }
+
+    public Course getCourseByID(int id)
+    {
         for(int i = 0; i < courses.size(); i++)
         {
-            if(courses.get(i).getID() == courseNum)
+            if(courses.get(i).getID() == id)
             {
-                courses.remove(i);
-                break;
+                return courses.get(i);
             }
         }
+        throw new IllegalArgumentException("Invalid ID");
     }
 
     public double calculateGPA()
@@ -66,6 +96,7 @@ public class Semester
 
     public void setName(String newName)
     {
+        validateName(newName);
         this.name = newName;
     }
 

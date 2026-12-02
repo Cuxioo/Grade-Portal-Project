@@ -67,7 +67,7 @@ public class GradingCategory
                 return assignments.get(i);
             }
         }
-        throw new IllegalArgumentException("Invalid id");
+        throw new IllegalArgumentException("Invalid ID");
     }
 
     public double calculateAverage()
