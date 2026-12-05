@@ -2,64 +2,64 @@
     -fx-font-family: "System";
     -fx-font-size: 13px;
     -fx-base: #202024;
-    -fx-background: #101012;
+    -fx-background: #080809;
     -fx-control-inner-background: #17171a;
-    -fx-accent: #b91c2b;
-    -fx-focus-color: #e34b58;
+    -fx-accent: #b00020;
+    -fx-focus-color: #b00020;
     -fx-faint-focus-color: #e34b5822;
     -fx-text-fill: #eeeeef;
 }
 .label { -fx-text-fill: #eeeeef; }
-.app-shell, .page, .main-scroll, .main-scroll > .viewport { -fx-background-color: #101012; }
+.app-shell, .page, .main-scroll, .main-scroll > .viewport { -fx-background-color: #080809; }
 .sidebar { -fx-background-color: #151518; -fx-padding: 26 18 20 18; -fx-spacing: 14; -fx-border-color: transparent #303035 transparent transparent; }
 .brand { -fx-padding: 0 0 16 0; }
-.brand-mark { -fx-background-color: #8b0000; -fx-background-radius: 11; -fx-padding: 10 15; -fx-font-size: 24; -fx-font-weight: bold; }
+.brand-mark { -fx-background-color: #b00020; -fx-background-radius: 11; -fx-padding: 10 15; -fx-font-size: 24; -fx-font-weight: bold; }
 .brand-title { -fx-font-size: 18; -fx-font-weight: bold; }
 .brand-caption, .sidebar-heading, .metric-label, .hero-eyebrow, .hero-gpa-label, .course-grade-caption, .page-eyebrow { -fx-font-size: 10; -fx-font-weight: bold; -fx-text-fill: #a8a8b0; }
-.page-eyebrow, .hero-eyebrow { -fx-text-fill: #f16b76; }
+.page-eyebrow, .hero-eyebrow { -fx-text-fill: #e12a3d; }
 .sidebar-footer, .muted-text, .page-subtitle, .hero-description, .hero-gpa-detail, .gpa-ring-caption, .course-count { -fx-text-fill: #a8a8b0; }
 .page-title { -fx-font-size: 34; -fx-font-weight: bold; }
 .section-title { -fx-font-size: 20; -fx-font-weight: bold; }
 .panel-title, .category-title { -fx-font-size: 17; -fx-font-weight: bold; }
 .hero-title { -fx-font-size: 25; -fx-font-weight: bold; }
-.hero-semester { -fx-font-size: 15; -fx-text-fill: #efb4b8; }
-.semester-hero { -fx-background-color: linear-gradient(to right, #351317, #21191d 60%, #1c1c20); -fx-background-radius: 16; -fx-border-radius: 16; -fx-border-color: #623039; -fx-padding: 25; }
+.hero-semester { -fx-font-size: 15; -fx-text-fill: #e12a3d; }
+.semester-hero { -fx-background-color: linear-gradient(to right, #242426, #21191d 60%, #1c1c20); -fx-background-radius: 16; -fx-border-radius: 16; -fx-border-color: #800000; -fx-padding: 25; }
 .hero-gpa-panel { -fx-background-color: #17171a; -fx-background-radius: 12; -fx-padding: 15; }
 .gpa-ring-value { -fx-font-size: 26; -fx-font-weight: bold; }
 .metric-card, .panel, .empty-state { -fx-background-color: #1c1c20; -fx-background-radius: 12; -fx-border-radius: 12; -fx-border-color: #343439; -fx-padding: 19; }
-.metric-accent { -fx-border-color: #87313b; }
+.metric-accent { -fx-border-color: #b00020; }
 .metric-value { -fx-font-size: 30; -fx-font-weight: bold; }
-.metric-accent .metric-value, .category-average, .calculator-result { -fx-text-fill: #ff707c; }
+.metric-accent .metric-value, .category-average, .calculator-result { -fx-text-fill: #e12a3d; }
 .calculator-result { -fx-font-size: 34; -fx-font-weight: bold; }
 .category-average, .course-grade { -fx-font-size: 21; -fx-font-weight: bold; }
 .course-title, .assignment-title { -fx-font-size: 14; -fx-font-weight: bold; }
-.course-monogram { -fx-background-color: #40191e; -fx-text-fill: #ff8992; -fx-background-radius: 9; -fx-padding: 10 14; -fx-font-size: 19; -fx-font-weight: bold; }
-.course-link, .button-text { -fx-text-fill: #ff7b85; }
+.course-monogram { -fx-background-color: #800000; -fx-text-fill: #e12a3d; -fx-background-radius: 9; -fx-padding: 10 14; -fx-font-size: 19; -fx-font-weight: bold; }
+.course-link, .button-text { -fx-text-fill: #e12a3d; }
 .button, .toggle-button, .menu-button { -fx-background-color: #28282d; -fx-background-radius: 8; -fx-border-radius: 8; -fx-text-fill: #eeeeef; -fx-padding: 10 14; -fx-cursor: hand; }
 .button:hover, .toggle-button:hover, .menu-button:hover { -fx-background-color: #38383e; }
-.button:focused, .toggle-button:focused, .menu-button:focused { -fx-border-color: #e34b58; }
-.button:pressed, .toggle-button:pressed { -fx-background-color: #4b262b; }
-.button-primary, .sidebar-add { -fx-background-color: #a51422; -fx-font-weight: bold; }
-.button-primary:hover, .sidebar-add:hover { -fx-background-color: #c52334; }
-.button-primary:pressed, .sidebar-add:pressed { -fx-background-color: #790d18; }
+.button:focused, .toggle-button:focused, .menu-button:focused { -fx-border-color: #b00020; }
+.button:pressed, .toggle-button:pressed { -fx-background-color: #800000; }
+.button-primary, .sidebar-add { -fx-background-color: #b00020; -fx-font-weight: bold; }
+.button-primary:hover, .sidebar-add:hover { -fx-background-color: #b00020; }
+.button-primary:pressed, .sidebar-add:pressed { -fx-background-color: #b00020; }
 .nav-item { -fx-background-color: transparent; -fx-alignment: center-left; -fx-text-fill: #bdbdc4; }
-.nav-item-active, .nav-item-active:hover, .filter-chip:selected { -fx-background-color: #411b21; -fx-text-fill: #ff929b; -fx-border-color: #743039; }
+.nav-item-active, .nav-item-active:hover, .filter-chip:selected { -fx-background-color: #800000; -fx-text-fill: #e12a3d; -fx-border-color: #b00020; }
 .nav-options, .button-text, .button-danger-quiet { -fx-background-color: transparent; }
-.button-danger-quiet { -fx-text-fill: #ff8992; }
+.button-danger-quiet { -fx-text-fill: #e12a3d; }
 .course-card { -fx-background-color: #1c1c20; -fx-border-color: #36363b; -fx-border-radius: 12; -fx-background-radius: 12; -fx-padding: 19; -fx-alignment: center-left; }
-.course-card:hover { -fx-background-color: #272126; -fx-border-color: #b53644; -fx-effect: dropshadow(gaussian, #00000055, 12, 0.1, 0, 4); }
-.course-card:pressed { -fx-background-color: #351c21; }
+.course-card:hover { -fx-background-color: #272126; -fx-border-color: #b00020; -fx-effect: dropshadow(gaussian, #00000055, 12, 0.1, 0, 4); }
+.course-card:pressed { -fx-background-color: #242426; }
 .course-card > .graphic { -fx-max-width: infinity; }
 .assignment-row { -fx-padding: 12 0; -fx-border-color: #343439 transparent transparent transparent; }
 .assignment-grade { -fx-font-weight: bold; }
 .progress-bar { -fx-pref-height: 7; }
 .progress-bar > .track { -fx-background-color: #343439; -fx-background-radius: 8; -fx-background-insets: 0; }
-.progress-bar > .bar { -fx-background-color: linear-gradient(to right, #8b0000, #e34b58); -fx-background-radius: 8; -fx-background-insets: 0; -fx-padding: 4; }
+.progress-bar > .bar { -fx-background-color: linear-gradient(to right, #b00020, #b00020); -fx-background-radius: 8; -fx-background-insets: 0; -fx-padding: 4; }
 .text-field, .combo-box { -fx-background-color: #141417; -fx-background-radius: 8; -fx-border-radius: 8; -fx-border-color: #414147; -fx-text-fill: #f0f0f1; -fx-prompt-text-fill: #96969f; -fx-padding: 10; }
-.text-field:focused, .combo-box:focused { -fx-border-color: #e34b58; }
+.text-field:focused, .combo-box:focused { -fx-border-color: #b00020; }
 .combo-box .list-cell { -fx-text-fill: #eeeeef; -fx-background-color: transparent; }
 .combo-box-popup .list-view, .context-menu { -fx-background-color: #242428; -fx-border-color: #414147; }
-.combo-box-popup .list-cell:hover, .combo-box-popup .list-cell:selected, .menu-item:focused { -fx-background-color: #64232c; }
+.combo-box-popup .list-cell:hover, .combo-box-popup .list-cell:selected, .menu-item:focused { -fx-background-color: #b00020; }
 .separator .line { -fx-border-color: #343439; -fx-border-width: 1 0 0 0; }
 .scroll-pane { -fx-background-insets: 0; -fx-padding: 0; }
 .scroll-bar { -fx-background-color: #151518; }
@@ -68,4 +68,88 @@
 .dialog-pane { -fx-background-color: #1c1c20; }
 .dialog-pane > .header-panel { -fx-background-color: #242428; }
 .dialog-pane > .header-panel .label { -fx-font-size: 17; -fx-font-weight: bold; }
-.dialog-pane .button:default { -fx-background-color: #a51422; }
+.dialog-pane .button:default { -fx-background-color: #b00020; }
+
+
+/* Obsidian: warm graphite, restrained oxblood, native workspace */
+.root, .dialog-pane { -fx-font-family: "System"; -fx-font-size: 13px; -fx-base: #242426; -fx-background: #121214; -fx-control-inner-background: #242426; -fx-accent: #b00020; }
+.app-shell, .page, .main-scroll, .main-scroll > .viewport { -fx-background-color: #121214; }
+.sidebar { -fx-background-color: #080809; -fx-padding: 28 16 20 16; -fx-spacing: 14; -fx-border-color: transparent #2c2c2e transparent transparent; }
+.brand-mark { -fx-background-color: #800000; -fx-background-radius: 10; -fx-padding: 8 13; -fx-font-size: 23px; }
+.brand-title { -fx-font-size: 16px; }
+.brand-caption { -fx-font-size: 11px; -fx-font-weight: normal; }
+.page-title { -fx-font-size: 32px; }
+.page-subtitle { -fx-font-size: 13px; }
+.section-title { -fx-font-size: 22px; }
+.semester-hero { -fx-background-color: #1c1c1f; -fx-background-radius: 14; -fx-border-radius: 14; -fx-border-color: #303033; -fx-padding: 24 26; }
+.hero-score { -fx-font-size: 54px; -fx-font-weight: bold; -fx-text-fill: #ffffff; }
+.hero-eyebrow { -fx-font-size: 13px; -fx-text-fill: #e12a3d; }
+.semester-hero .metric-card { -fx-background-color: transparent; -fx-border-color: transparent; -fx-padding: 4 0; }
+.metric-label { -fx-font-size: 12px; -fx-font-weight: normal; }
+.metric-value { -fx-font-size: 27px; }
+.metric-card, .panel, .empty-state { -fx-background-color: #1c1c1f; -fx-border-color: #303033; -fx-background-radius: 12; -fx-border-radius: 12; -fx-padding: 20; }
+.metric-accent { -fx-border-color: #800000; }
+.course-card { -fx-background-color: #1c1c1f; -fx-border-color: #303033; -fx-background-radius: 10; -fx-border-radius: 10; -fx-padding: 15 18; }
+.course-card:hover { -fx-background-color: #242426; -fx-border-color: #b00020; -fx-effect: null; }
+.course-card:focused { -fx-border-color: #d41428; }
+.course-monogram { -fx-background-color: #800000; -fx-text-fill: #ffffff; -fx-min-width: 44; -fx-min-height: 44; -fx-alignment: center; -fx-padding: 0; -fx-background-radius: 10; }
+.course-title { -fx-font-size: 15px; }
+.course-grade { -fx-font-size: 24px; -fx-text-fill: #f5f5f5; }
+.course-link { -fx-font-size: 23px; -fx-text-fill: #a5a5a5; }
+.button, .toggle-button, .menu-button { -fx-background-radius: 8; -fx-border-radius: 8; -fx-padding: 9 13; }
+.button-primary, .sidebar-add { -fx-background-color: #800000; }
+.button-primary:hover, .sidebar-add:hover { -fx-background-color: #b00020; }
+.nav-item-active, .nav-item-active:hover { -fx-background-color: #800000; -fx-border-color: transparent; -fx-text-fill: #ffffff; }
+.filter-chip:selected { -fx-background-color: #800000; -fx-border-color: #b00020; -fx-text-fill: #ffffff; }
+.progress-bar { -fx-pref-height: 6; }
+.progress-bar > .track { -fx-background-color: #353538; }
+.progress-bar > .bar { -fx-background-color: #b00020; -fx-padding: 3; }
+.text-field, .combo-box { -fx-background-color: #18181b; -fx-border-color: #38383b; -fx-padding: 10; }
+.assignment-row { -fx-padding: 13 0; }
+
+/* Crimson Moon: final layout and color overrides */
+.root, .dialog-pane { -fx-focus-color: #d41428; -fx-faint-focus-color: #b0002022; -fx-accent: #b00020; }
+.semester-hero { -fx-padding: 14 22; -fx-background-radius: 9; -fx-border-radius: 9; }
+.hero-score { -fx-font-size: 40px; }
+.semester-hero .metric-card { -fx-padding: 0; }
+.page-title { -fx-font-size: 30px; }
+.course-card { -fx-padding: 10 16; -fx-background-radius: 7; -fx-border-radius: 7; -fx-content-display: graphic-only; }
+.course-card:hover { -fx-background-color: #252527; -fx-border-color: #b00020; }
+.course-card:focused { -fx-border-color: #b00020; }
+.course-monogram { -fx-min-width: 42; -fx-min-height: 42; -fx-background-radius: 6; -fx-text-fill: white; }
+.course-grade { -fx-font-size: 20px; }
+.button-primary, .sidebar-add, .brand-mark { -fx-background-color: #800000; -fx-text-fill: white; }
+.button-primary:hover, .sidebar-add:hover { -fx-background-color: #b00020; }
+.nav-item-active, .nav-item-active:hover, .filter-chip:selected { -fx-background-color: #800000; -fx-text-fill: white; -fx-border-color: #b00020; }
+.progress-bar > .bar { -fx-background-color: #b00020; }
+
+/* Crimson Eclipse */
+.app-shell, .main-scroll, .main-scroll > .viewport { -fx-background-color: #101012; }
+.page { -fx-background-color: radial-gradient(center 83% 0%, radius 65%, #27090e 0%, #101012 78%); }
+.sidebar { -fx-background-color: #09090b; -fx-padding: 24 14 18 14; -fx-spacing: 13; }
+.brand-mark { -fx-fill: #c70c27; }
+.brand-title { -fx-font-size: 17px; }
+.brand-caption { -fx-text-fill: #a0a0a8; -fx-font-size: 10px; }
+.sidebar-heading { -fx-text-fill: #90909a; }
+.nav-item-active, .nav-item-active:hover { -fx-background-color: #291015; -fx-border-color: transparent transparent transparent #d41428; -fx-border-width: 0 0 0 3; -fx-text-fill: #ffffff; }
+.sidebar-add { -fx-background-color: #19191c; -fx-border-color: #3a3a40; -fx-border-radius: 6; }
+.sidebar-add:hover { -fx-background-color: #35090e; -fx-border-color: #b00020; }
+.button-primary { -fx-background-color: #900010; -fx-background-radius: 6; }
+.button-primary:hover { -fx-background-color: #b00020; }
+.eclipse-performance, .eclipse-stats { -fx-padding: 18; -fx-background-radius: 9; -fx-border-radius: 9; -fx-border-width: 1; }
+.eclipse-performance { -fx-background-color: linear-gradient(to bottom right, #270b11, #171719); -fx-border-color: #55202a; }
+.eclipse-stats { -fx-background-color: #19191c; -fx-border-color: #303036; }
+.hero-score { -fx-font-size: 46px; }
+.hero-eyebrow { -fx-text-fill: #dedee3; -fx-font-weight: normal; }
+.gpa-ring-value { -fx-font-size: 18px; }
+.gpa-ring-caption { -fx-font-size: 9px; }
+.eclipse-stats .metric-value { -fx-font-size: 24px; }
+.course-card { -fx-background-color: #19191c; -fx-border-color: #303036; -fx-padding: 12 16; -fx-background-radius: 8; -fx-border-radius: 8; }
+.course-card-graded { -fx-border-color: #65212b; }
+.course-card:hover { -fx-background-color: #21191c; -fx-border-color: #c70c27; -fx-effect: dropshadow(gaussian, #b0002033, 12, 0.12, 0, 0); }
+.course-code, .course-code-active { -fx-font-size: 11px; -fx-font-weight: bold; -fx-text-fill: #a0a0aa; -fx-border-color: transparent transparent transparent #55555d; -fx-border-width: 0 0 0 3; -fx-padding: 0 0 0 7; }
+.course-code-active { -fx-text-fill: #e34b58; -fx-border-color: transparent transparent transparent #c70c27; }
+.course-title { -fx-font-size: 15px; }
+.course-grade { -fx-font-size: 24px; }
+.progress-bar > .bar { -fx-background-color: linear-gradient(to right, #800000, #d41428); -fx-padding: 2; }
+.progress-bar > .track { -fx-background-color: #35353b; }

@@ -56,7 +56,7 @@ public class Main extends Application
     private Course selectedCourse;
     private TextField courseSearchField;
     private ToggleGroup courseFilterGroup;
-    private FlowPane courseGrid;
+    private GridPane courseGrid;
     private Label courseCountLabel;
 
     @Override
@@ -77,7 +77,9 @@ public class Main extends Application
         root.getStyleClass().add("app-shell");
         sidebar = new VBox();
         sidebar.getStyleClass().add("sidebar");
-        sidebar.setPrefWidth(256);
+        sidebar.setPrefWidth(218);
+        sidebar.setMinWidth(218);
+        sidebar.setMaxWidth(218);
         root.setLeft(sidebar);
 
         Scene scene = new Scene(root, 1280, 820);
@@ -102,18 +104,20 @@ public class Main extends Application
         HBox brand = new HBox(12);
         brand.setAlignment(Pos.CENTER_LEFT);
         brand.getStyleClass().add("brand");
-        Label brandMark = new Label("G");
+        javafx.scene.shape.SVGPath brandMark = new javafx.scene.shape.SVGPath();
+        brandMark.setContent("M 0 8 L 14 0 L 28 8 L 28 24 L 14 32 L 0 24 Z M 7 12 L 14 8 L 21 12 L 21 20 L 14 24 L 7 20 Z");
+        brandMark.setFillRule(javafx.scene.shape.FillRule.EVEN_ODD);
         brandMark.getStyleClass().add("brand-mark");
-        VBox brandText = new VBox(1, label("GRADE", "brand-title"), label("STUDENT PORTAL", "brand-caption"));
+        VBox brandText = new VBox(1, label("GRADE", "brand-title"), label("P O R T A L", "brand-caption"));
         brand.getChildren().addAll(brandMark, brandText);
 
-        Button overviewButton = new Button("Overview");
+        Button overviewButton = new Button("▦   Overview");
         overviewButton.getStyleClass().add("nav-item");
 
         overviewButton.setMaxWidth(Double.MAX_VALUE);
         overviewButton.setOnAction(event -> showDashboard());
 
-        Label semesterHeading = label("YOUR SEMESTERS", "sidebar-heading");
+        Label semesterHeading = label("SEMESTERS", "sidebar-heading");
         semesterNavigation = new VBox(5);
         for (Semester semester : service.getSemesters())
         {
@@ -152,7 +156,7 @@ public class Main extends Application
         addSemesterButton.setMaxWidth(Double.MAX_VALUE);
         addSemesterButton.setOnAction(event -> createSemester());
 
-        Label footer = label("Grades, organized.", "sidebar-footer");
+        Label footer = label("●  Local workspace", "sidebar-footer");
         sidebar.getChildren().addAll(
                 brand,
                 new Separator(),
@@ -169,16 +173,16 @@ public class Main extends Application
         selectedCourse = null;
         refreshSidebar();
 
-        VBox page = new VBox(24);
-        page.setPadding(new Insets(34, 42, 44, 42));
+        VBox page = new VBox(18);
+        page.setPadding(new Insets(24, 30, 30, 30));
         page.getStyleClass().add("page");
 
         String semesterName = selectedSemester == null ? "Start with a semester" : selectedSemester.getName();
         HBox heading = pageHeading(
-                "Your gradebook",
+                selectedSemester == null ? "Gradebook" : selectedSemester.getName(),
                 selectedSemester == null
                         ? "Create a semester to start organizing your courses and grades."
-                        : semesterName + "  /  Track your courses and academic progress.");
+                        : "Academic workspace  /  Semester gradebook");
 
         HBox actions = new HBox(10);
         actions.setAlignment(Pos.CENTER_RIGHT);
@@ -204,33 +208,39 @@ public class Main extends Application
         }
 
         page.getChildren().add(semesterHero());
-        page.getChildren().add(summaryCards());
         page.getChildren().add(courseBrowser());
         showPage(scrollable(page));
     }
 
     private HBox semesterHero()
     {
-        HBox hero = new HBox(28);
+        HBox hero = new HBox(14);
         hero.setAlignment(Pos.CENTER_LEFT);
-        hero.getStyleClass().add("semester-hero");
-
-        VBox copy = new VBox(10);
-        copy.getChildren().addAll(
-                label("SEMESTER SNAPSHOT", "hero-eyebrow"),
-                label(selectedSemester.getName(), "hero-semester"),
-                label("Academic performance", "hero-title"),
-                label("Your semester, courses, and progress all in one place.", "hero-description"));
-        HBox.setHgrow(copy, Priority.ALWAYS);
-
-        HBox gpaPanel = new HBox(16);
-        gpaPanel.setAlignment(Pos.CENTER_LEFT);
-        gpaPanel.getStyleClass().add("hero-gpa-panel");
-        VBox gpaText = new VBox(5,
-                label("CURRENT GPA", "hero-gpa-label"),
-                label("Out of 4.0", "hero-gpa-detail"));
-        gpaPanel.getChildren().addAll(gpaRing(), gpaText);
-        hero.getChildren().addAll(copy, gpaPanel);
+        double credits = selectedSemester.getTotalGradedCredits();
+        double gpa = credits > 0 ? selectedSemester.calculateGPA() : 0;
+        VBox score = new VBox(5, label("Semester performance", "hero-eyebrow"),
+                label(credits > 0 ? String.format(Locale.US, "%.2f", gpa) : "—", "hero-score"),
+                label("Current GPA / 4.00", "hero-description"));
+        HBox.setHgrow(score, Priority.ALWAYS);
+        HBox top = new HBox(12, score, gpaRing());
+        top.setAlignment(Pos.CENTER_LEFT);
+        ProgressBar bar = new ProgressBar(Math.max(0, Math.min(1, gpa / 4)));
+        bar.setMaxWidth(Double.MAX_VALUE);
+        VBox performance = new VBox(14, top, bar);
+        performance.getStyleClass().add("eclipse-performance");
+        performance.setPrefWidth(480);
+        performance.setMinWidth(290);
+        HBox.setHgrow(performance, Priority.ALWAYS);
+        VBox stats = new VBox(9, label("CUMULATIVE GPA", "metric-label"),
+                label(cumulativeGpaText(), "metric-value"), new Separator());
+        HBox metrics = new HBox(18,
+                new VBox(4, label("Graded credits", "metric-label"), label(formatCredits(credits), "metric-value")),
+                new VBox(4, label("Assignments", "metric-label"), label(String.valueOf(assignmentCount(selectedSemester)), "metric-value")));
+        stats.getChildren().add(metrics);
+        stats.getStyleClass().add("eclipse-stats");
+        stats.setPrefWidth(300);
+        stats.setMinWidth(230);
+        hero.getChildren().addAll(performance, stats);
         return hero;
     }
 
@@ -258,13 +268,17 @@ public class Main extends Application
         Arc progress = new Arc(0, 0, 43, 43, 90, -360 * Math.max(0, Math.min(gpa / 4.0, 1)));
         progress.setType(ArcType.OPEN);
         progress.setFill(Color.TRANSPARENT);
-        progress.setStroke(Color.web("#e33b49"));
+        progress.setStroke(Color.web("#B00020"));
         progress.setStrokeWidth(8);
         progress.setStrokeLineCap(StrokeLineCap.ROUND);
         progress.setMouseTransparent(true);
+        double target = progress.getLength();
+        progress.setLength(0);
+        new javafx.animation.Timeline(new javafx.animation.KeyFrame(Duration.millis(650),
+                new javafx.animation.KeyValue(progress.lengthProperty(), target, javafx.animation.Interpolator.EASE_OUT))).play();
 
-        Label value = label(hasGrades ? String.format(Locale.US, "%.2f", gpa) : "--", "gpa-ring-value");
-        Label scale = label("GPA", "gpa-ring-caption");
+        Label value = label(hasGrades ? String.format(Locale.US, "%.1f%%", gpa / 4 * 100) : "—", "gpa-ring-value");
+        Label scale = label("of GPA scale", "gpa-ring-caption");
         VBox center = new VBox(0, value, scale);
         center.setAlignment(Pos.CENTER);
         StackPane ring = new StackPane(track, progress, center);
@@ -301,12 +315,12 @@ public class Main extends Application
 
     private VBox courseBrowser()
     {
-        VBox browser = new VBox(16);
+        VBox browser = new VBox(12);
         HBox heading = new HBox(12);
         heading.setAlignment(Pos.CENTER_LEFT);
         VBox headingText = new VBox(4,
-                label("Explore your courses", "section-title"),
-                label("Open a course to manage categories, assignments, or test a future score.", "muted-text"));
+                label("Courses", "section-title"),
+                label("Select a course to open its gradebook.", "muted-text"));
         HBox.setHgrow(headingText, Priority.ALWAYS);
         courseCountLabel = label("", "course-count");
         heading.getChildren().addAll(headingText, courseCountLabel);
@@ -330,10 +344,15 @@ public class Main extends Application
         toolbar.setAlignment(Pos.CENTER_LEFT);
         HBox.setHgrow(courseSearchField, Priority.ALWAYS);
 
-        courseGrid = new FlowPane();
-        courseGrid.setHgap(16);
-        courseGrid.setVgap(16);
-        courseGrid.setPrefWrapLength(860);
+        courseGrid = new GridPane();
+        courseGrid.setHgap(12);
+        courseGrid.setVgap(12);
+        for (int i = 0; i < 2; i++) {
+            ColumnConstraints column = new ColumnConstraints();
+            column.setPercentWidth(50);
+            column.setHgrow(Priority.ALWAYS);
+            courseGrid.getColumnConstraints().add(column);
+        }
         courseGrid.setMaxWidth(Double.MAX_VALUE);
         browser.getChildren().addAll(heading, toolbar, courseGrid);
         refreshCourseGrid();
@@ -373,15 +392,15 @@ public class Main extends Application
         {
             if (total == 0)
             {
-                courseGrid.getChildren().add(emptyState(
+                courseGrid.add(emptyState(
                         "Your course space is ready",
                         "Add your first course, then build out its grading categories.",
                         "Add your first course",
-                        this::createCourse));
+                        this::createCourse), 0, 0, 2, 1);
             }
             else
             {
-                courseGrid.getChildren().add(emptyState(
+                courseGrid.add(emptyState(
                         "No courses match",
                         "Try another search or clear the current filters.",
                         "Clear filters",
@@ -389,63 +408,67 @@ public class Main extends Application
                         {
                             courseSearchField.clear();
                             courseFilterGroup.selectToggle(courseFilterGroup.getToggles().get(0));
-                        }));
+                        }), 0, 0, 2, 1);
             }
             return;
         }
 
-        for (Course course : matches)
+        for (int i = 0; i < matches.size(); i++)
         {
-            courseGrid.getChildren().add(courseCard(course));
+            courseGrid.add(courseCard(matches.get(i)), i % 2, i / 2);
         }
     }
 
     private Button courseCard(Course course)
     {
-        VBox content = new VBox(14);
-        HBox top = new HBox(12);
+        boolean graded = course.hasGrade();
+        double value = graded ? course.calculateGrade() : 0;
+        String fullName = course.getName();
+        java.util.regex.Matcher matcher = java.util.regex.Pattern.compile("^([A-Za-z]{2,5}\\s*\\d{2,4}[A-Za-z]?)\\s*[-:–]?\\s*(.*)$").matcher(fullName);
+        String code = "COURSE", title = fullName;
+        if (matcher.matches()) {
+            code = matcher.group(1).toUpperCase(Locale.ROOT);
+            if (!matcher.group(2).isBlank()) title = matcher.group(2);
+        }
+        Label codeLabel = label(code, graded ? "course-code-active" : "course-code");
+        Label name = label(title, "course-title");
+        name.setMinWidth(0);
+        name.setMaxWidth(Double.MAX_VALUE);
+        name.setTextOverrun(OverrunStyle.ELLIPSIS);
+        VBox identity = new VBox(4, codeLabel, name);
+        identity.setMinWidth(0);
+        HBox.setHgrow(identity, Priority.ALWAYS);
+        Label gradeLabel = label(graded ? grade(value) : "—", "course-grade");
+        HBox top = new HBox(12, identity, gradeLabel);
         top.setAlignment(Pos.CENTER_LEFT);
-        Label monogram = label(course.getName().substring(0, 1).toUpperCase(Locale.ROOT), "course-monogram");
-        Label courseName = label(course.getName(), "course-title");
-        courseName.setTextOverrun(OverrunStyle.ELLIPSIS);
-        courseName.setMaxWidth(Double.MAX_VALUE);
-        VBox nameBlock = new VBox(4,
-                courseName,
-                label(formatCredits(course.getCredit()) + " credits", "muted-text"));
-        HBox.setHgrow(nameBlock, Priority.ALWAYS);
-        Label courseGrade = label(course.hasGrade() ? grade(course.calculateGrade()) : "Not graded", "course-grade");
-        VBox gradeBlock = new VBox(3, label("CURRENT", "course-grade-caption"), courseGrade);
-        gradeBlock.setAlignment(Pos.CENTER_RIGHT);
-        top.getChildren().addAll(monogram, nameBlock, gradeBlock);
-
-        ProgressBar progress = new ProgressBar(course.hasGrade() ? Math.min(1, course.calculateGrade() / 100) : 0);
-        progress.getStyleClass().add("grade-progress");
+        int assignments = course.getGradingCategories().stream().mapToInt(c -> c.getAssignments().size()).sum();
+        Label details = label(formatCredits(course.getCredit()) + " credits · " + assignments + " assignments", "muted-text");
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
+        HBox bottom = new HBox(8, details, spacer, label(graded ? String.format(Locale.US, "%.2f GPA", course.getGPA()) : "Not graded", "muted-text"));
+        ProgressBar progress = new ProgressBar(0);
         progress.setMaxWidth(Double.MAX_VALUE);
-        int assignments = course.getGradingCategories().stream()
-                .mapToInt(category -> category.getAssignments().size())
-                .sum();
-        HBox footer = new HBox();
-        footer.setAlignment(Pos.CENTER_LEFT);
-        Label details = label(
-                course.getGradingCategories().size() + " categories  ·  " + assignments + " assessments",
-                "muted-text");
-        Label open = label("Open course  →", "course-link");
-        HBox.setHgrow(details, Priority.ALWAYS);
-        footer.getChildren().addAll(details, open);
-        content.getChildren().addAll(top, progress, footer);
-
+        progress.setMinHeight(4);
+        progress.setPrefHeight(4);
+        progress.setMaxHeight(4);
+        VBox content = new VBox(12, top, bottom, progress);
+        content.setMinWidth(0);
+        content.setMaxHeight(110);
         Button card = new Button();
         card.setGraphic(content);
         card.getStyleClass().add("course-card");
-        card.setPrefWidth(430);
-        card.setMinWidth(400);
-        card.setPrefHeight(160);
-        card.setAccessibleText("Open " + course.getName() + " gradebook");
-        card.setOnAction(event ->
-        {
-            selectedCourse = course;
-            showCourseDetails();
-        });
+        if (graded) card.getStyleClass().add("course-card-graded");
+        card.setMinWidth(0);
+        card.setMaxWidth(Double.MAX_VALUE);
+        card.setMinHeight(128);
+        card.setPrefHeight(128);
+        card.setMaxHeight(128);
+        content.prefWidthProperty().bind(card.widthProperty().subtract(34));
+        card.setAccessibleText("Open " + fullName);
+        card.setTooltip(new javafx.scene.control.Tooltip(fullName));
+        card.setOnAction(event -> { selectedCourse = course; showCourseDetails(); });
+        new javafx.animation.Timeline(new javafx.animation.KeyFrame(Duration.millis(450),
+                new javafx.animation.KeyValue(progress.progressProperty(), Math.max(0, Math.min(1, value / 100)), javafx.animation.Interpolator.EASE_OUT))).play();
         return card;
     }
 
@@ -459,7 +482,7 @@ public class Main extends Application
 
         refreshSidebar();
         VBox page = new VBox(22);
-        page.setPadding(new Insets(36, 44, 44, 44));
+        page.setPadding(new Insets(24, 30, 30, 30));
         page.getStyleClass().add("page");
 
         HBox heading = pageHeading(selectedCourse.getName(), selectedSemester.getName() + "  /  Course gradebook");
@@ -519,7 +542,7 @@ public class Main extends Application
 
     private VBox categoryCard(GradingCategory category)
     {
-        VBox card = new VBox(12);
+        VBox card = new VBox(8);
         card.getStyleClass().add("panel");
 
         HBox header = new HBox(8);
@@ -539,6 +562,12 @@ public class Main extends Application
         delete.setOnAction(event -> deleteCategory(category));
         options.getItems().addAll(edit, delete);
         header.getChildren().addAll(title, averageLabel, options);
+        VBox assignmentBody = new VBox(0);
+        ToggleButton expand = new ToggleButton("−");
+        expand.setSelected(true);
+        expand.getStyleClass().add("nav-options");
+        expand.setAccessibleText("Expand or collapse assignments");
+        header.getChildren().add(0, expand);
         card.getChildren().add(header);
 
         if (category.hasAssignments())
@@ -568,13 +597,17 @@ public class Main extends Application
             assignmentOptions.getItems().addAll(editAssignment, deleteAssignment);
             row.getChildren().addAll(assignmentInfo, assignmentGrade, assignmentOptions);
             row.getStyleClass().add("assignment-row");
-            card.getChildren().add(row);
+            assignmentBody.getChildren().add(row);
         }
 
         Button addAssignment = new Button("+  Add assignment");
         addAssignment.getStyleClass().add("button-text");
         addAssignment.setOnAction(event -> createAssignment(category));
-        card.getChildren().add(addAssignment);
+        assignmentBody.getChildren().add(addAssignment);
+        assignmentBody.visibleProperty().bind(expand.selectedProperty());
+        assignmentBody.managedProperty().bind(expand.selectedProperty());
+        expand.selectedProperty().addListener((o,a,b) -> expand.setText(b ? "−" : "+"));
+        card.getChildren().add(assignmentBody);
         return card;
     }
 
@@ -583,8 +616,8 @@ public class Main extends Application
         VBox card = new VBox(14);
         card.getStyleClass().add("panel");
         card.getChildren().addAll(
-                label("Try a grade", "panel-title"),
-                label("See how a future score could affect your course average.", "muted-text"));
+                label("Grade simulator", "panel-title"),
+                label("Preview changes without saving grades.", "muted-text"));
 
         ComboBox<GradingCategory> categoryChoice = new ComboBox<>(
                 FXCollections.observableArrayList(selectedCourse.getGradingCategories()));
@@ -684,7 +717,6 @@ public class Main extends Application
         row.setAlignment(Pos.CENTER_LEFT);
         VBox text = new VBox(
                 6,
-                label("GRADE PORTAL", "page-eyebrow"),
                 label(title, "page-title"),
                 label(subtitle, "page-subtitle"));
         HBox.setHgrow(text, Priority.ALWAYS);
@@ -737,6 +769,8 @@ public class Main extends Application
     {
         ScrollPane scroll = new ScrollPane(content);
         scroll.setFitToWidth(true);
+        scroll.setFitToHeight(false);
+        scroll.setVvalue(0);
         scroll.getStyleClass().add("main-scroll");
         return scroll;
     }
@@ -750,14 +784,11 @@ public class Main extends Application
         }
 
         page.setOpacity(0);
-        page.setTranslateY(8);
-        FadeTransition fade = new FadeTransition(Duration.millis(190), page);
+        page.setTranslateY(0);
+        FadeTransition fade = new FadeTransition(Duration.millis(110), page);
         fade.setFromValue(0);
         fade.setToValue(1);
-        TranslateTransition slide = new TranslateTransition(Duration.millis(190), page);
-        slide.setFromY(8);
-        slide.setToY(0);
-        new ParallelTransition(fade, slide).play();
+        fade.play();
     }
 
     private Label label(String text, String styleClass)
