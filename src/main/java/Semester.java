@@ -118,6 +118,11 @@ public class Semester
         return name;
     }
 
+    public List<Course> getCourses()
+    {
+        return List.copyOf(courses);
+    }
+
     public void setID(int id)
     {
         this.id = id;

@@ -290,6 +290,11 @@ public class Course
         return name;
     }
 
+    public List<GradingCategory> getGradingCategories()
+    {
+        return List.copyOf(gradingCategory);
+    }
+
     public void setCredit(double cred)
     {
         if(!Double.isFinite(cred) || cred <= 0)

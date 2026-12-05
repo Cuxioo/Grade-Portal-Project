@@ -150,6 +150,11 @@ public class GradingCategory
         return name;
     }
 
+    public List<Assignment> getAssignments()
+    {
+        return List.copyOf(assignments);
+    }
+
     public void setWeight(double newWeight)
     {
         validateWeight(newWeight);
