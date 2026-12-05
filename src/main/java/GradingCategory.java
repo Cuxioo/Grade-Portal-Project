@@ -89,6 +89,47 @@ public class GradingCategory
         return average;
     }
 
+    public double hypotheticalAverage(double pointsEarned, double pointsPossible)
+    {
+        Assignment temp = new Assignment("test", pointsEarned, pointsPossible);
+        double result = 0;
+        for(Assignment assignment : assignments)
+        {
+            result += assignment.getGrade();
+        }
+        result += temp.getGrade();
+        result /= assignments.size() + 1;
+        if(!Double.isFinite(result))
+        {
+            throw new IllegalArgumentException("Invalid assignment");
+        }
+        return result;
+    }
+
+    public double hypotheticalAverage(int assignmentID, double pointsEarned, double pointsPossible)
+    {
+        getAssignmentByID(assignmentID);
+        Assignment temp = new Assignment("Temp", pointsEarned, pointsPossible);
+        double result = 0;
+        for(Assignment assignment : assignments)
+        {
+            if(assignment.getID() == assignmentID) 
+            {
+                result += temp.getGrade();
+            }
+            else
+            {
+                result += assignment.getGrade();
+            }
+        }
+        result /= assignments.size();
+        if(!Double.isFinite(result))
+        {
+            throw new IllegalArgumentException("Invalid assignment");
+        }
+        return result;
+    }
+
     public boolean hasAssignments()
     {
         if(assignments.size() == 0)

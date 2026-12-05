@@ -94,6 +94,19 @@ public class Semester
         return gpa;
     }
 
+    public double getTotalGradedCredits()
+    {
+        double cred = 0;
+        for(Course course : courses)
+        {
+            if(course.hasGrade())
+            {
+                cred += course.getCredit();
+            }
+        }
+        return cred;
+    }
+
     public void setName(String newName)
     {
         validateName(newName);

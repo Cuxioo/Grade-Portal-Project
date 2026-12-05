@@ -154,4 +154,46 @@ public class Service
         Database.deleteAssignment(assignmentID);
         originalCategory.deleteAssignment(assignmentID);
     }
+
+    public double hypotheticalGrade(int semesterID, int courseID, int categoryID, double pointsEarned, double pointsPossible)
+    {
+        Semester semester = getSemesterByID(semesterID);
+        Course course = semester.getCourseByID(courseID);
+        return course.hypotheticalGrade(categoryID, pointsEarned, pointsPossible);
+    }
+
+    public double hypotheticalGrade(int semesterID, int courseID, int categoryID, int assignmentID, double pointsEarned, double pointsPossible)
+    {
+        Semester semester = getSemesterByID(semesterID);
+        Course course = semester.getCourseByID(courseID);
+        return course.hypotheticalGrade(categoryID, assignmentID, pointsEarned, pointsPossible);
+    }
+
+    public double calcCumulativeGPA()
+    {
+        double result;
+        double numerator = 0;
+        double denominator = 0;
+
+        for(Semester semester : semesterList)
+        {
+            double cred = semester.getTotalGradedCredits();
+            if(cred == 0)
+            {
+                continue;
+            }
+            numerator += semester.calculateGPA() * cred;
+            denominator += cred;
+        }
+        if(denominator == 0 || !Double.isFinite(denominator))
+        {
+            throw new IllegalStateException("Cannot calculate cumulative GPA without graded courses.");
+        }
+        result = numerator / denominator;
+        if(!Double.isFinite(result))
+        {
+            throw new IllegalStateException("Cannot calculate a finite cumulative GPA.");
+        }
+        return result;
+    }
 }

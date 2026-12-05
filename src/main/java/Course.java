@@ -68,6 +68,76 @@ public class Course
         return grade;
     }
 
+    public double hypotheticalGrade(int categoryID, double pointsEarned, double pointsPossible)
+    {
+        double result = 0;
+        double numerator = 0;
+        double denominator = 0;
+        getCategoryByID(categoryID);
+        
+        for(GradingCategory category : gradingCategory)
+        {
+            if((!category.hasAssignments() && category.getID() != categoryID) || category.getWeight() == 0)
+            {
+                continue;
+            }
+            if(category.getID() == categoryID)
+            {
+                numerator += category.getWeight() * category.hypotheticalAverage(pointsEarned, pointsPossible);
+            }
+            else
+            {
+                numerator += category.getWeight() * category.calculateAverage();
+            }
+            denominator += category.getWeight();
+        }
+        if(denominator == 0 || !Double.isFinite(denominator))
+        {
+            throw new IllegalStateException("Cannot calculate a course grade without graded categories with positive weight.");
+        }
+        result = numerator / denominator;
+        if(!Double.isFinite(result))
+        {
+            throw new IllegalStateException("Cannot calculate a finite course grade.");
+        }
+        return result;
+    }
+
+    public double hypotheticalGrade(int categoryID, int assignmentID, double pointsEarned, double pointsPossible)
+    {
+        double result = 0;
+        double numerator = 0;
+        double denominator = 0;
+
+        double avg = getCategoryByID(categoryID).hypotheticalAverage(assignmentID, pointsEarned, pointsPossible);
+        for(GradingCategory category : gradingCategory)
+        {
+            if(!category.hasAssignments() || category.getWeight() == 0)
+            {
+                continue;
+            }
+            if(category.getID() == categoryID)
+            {
+                numerator += category.getWeight() * avg;
+            }
+            else
+            {
+                numerator += category.getWeight() * category.calculateAverage();
+            }
+            denominator += category.getWeight();
+        }
+        if(denominator == 0 || !Double.isFinite(denominator))
+        {
+            throw new IllegalStateException("Cannot calculate a course grade without graded categories with positive weight.");
+        }
+        result = numerator/denominator;
+        if(!Double.isFinite(result))
+        {
+            throw new IllegalStateException("Cannot calculate a finite course grade.");
+        }
+        return result;
+    }
+
     public boolean hasGrade()
     {
         for(int i = 0; i < gradingCategory.size(); i++)
