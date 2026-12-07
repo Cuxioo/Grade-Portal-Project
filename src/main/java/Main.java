@@ -246,7 +246,7 @@ public class Main extends Application
 
     private StackPane gpaRing()
     {
-        boolean hasGrades = selectedSemester.getCourses().stream().anyMatch(Course::hasGrade);
+        boolean hasGrades = selectedSemester.getTotalGradedCredits() > 0;
         double gpa = 0;
         if (hasGrades)
         {
@@ -382,8 +382,8 @@ public class Main extends Application
         var matches = selectedSemester.getCourses().stream()
                 .filter(course -> course.getName().toLowerCase(Locale.ROOT).contains(query))
                 .filter(course -> "All courses".equals(filter)
-                        || ("Graded".equals(filter) && course.hasGrade())
-                        || ("Not graded".equals(filter) && !course.hasGrade()))
+                        || ("Graded".equals(filter) && isGraded(course))
+                        || ("Not graded".equals(filter) && !isGraded(course)))
                 .toList();
 
         int total = selectedSemester.getCourses().size();
@@ -419,10 +419,29 @@ public class Main extends Application
         }
     }
 
+    private boolean isPassFail(Course course)
+    {
+        return course.getGradingType() == GradingType.PASS_FAIL;
+    }
+
+    private boolean isGraded(Course course)
+    {
+        return isPassFail(course)
+                ? course.getPassFailStatus() != PassFailStatus.PENDING
+                : course.hasGrade();
+    }
+
+    private String gradePointsText(Course course)
+    {
+        return course.contributesToGPA()
+                ? String.format(Locale.US, "%.2f", course.getGPA()) : "—";
+    }
+
     private Button courseCard(Course course)
     {
-        boolean graded = course.hasGrade();
-        double value = graded ? course.calculateGrade() : 0;
+        boolean passFail = isPassFail(course);
+        boolean graded = isGraded(course);
+        double value = !passFail && graded ? course.calculateGrade() : 0;
         String fullName = course.getName();
         java.util.regex.Matcher matcher = java.util.regex.Pattern.compile("^([A-Za-z]{2,5}\\s*\\d{2,4}[A-Za-z]?)\\s*[-:–]?\\s*(.*)$").matcher(fullName);
         String code = "COURSE", title = fullName;
@@ -438,20 +457,24 @@ public class Main extends Application
         VBox identity = new VBox(4, codeLabel, name);
         identity.setMinWidth(0);
         HBox.setHgrow(identity, Priority.ALWAYS);
-        Label gradeLabel = label(graded ? grade(value) : "—", "course-grade");
+        Label gradeLabel = label(passFail ? course.getPassFailStatus().name()
+                : graded ? grade(value) : "—", "course-grade");
+        if (passFail) gradeLabel.getStyleClass().add("status-" + course.getPassFailStatus().name().toLowerCase(Locale.ROOT));
         HBox top = new HBox(12, identity, gradeLabel);
         top.setAlignment(Pos.CENTER_LEFT);
         int assignments = course.getGradingCategories().stream().mapToInt(c -> c.getAssignments().size()).sum();
-        Label details = label(formatCredits(course.getCredit()) + " credits · " + assignments + " assignments", "muted-text");
+        Label details = label(formatCredits(course.getCredit()) + " credits · " + (passFail ? "Pass/Fail" : assignments + " assignments"), "muted-text");
         Region spacer = new Region();
         HBox.setHgrow(spacer, Priority.ALWAYS);
-        HBox bottom = new HBox(8, details, spacer, label(graded ? String.format(Locale.US, "%.2f GPA", course.getGPA()) : "Not graded", "muted-text"));
+        HBox bottom = new HBox(8, details, spacer, label(course.contributesToGPA() ? gradePointsText(course) + " GPA" : graded ? "Excluded from GPA" : "Not graded", "muted-text"));
         ProgressBar progress = new ProgressBar(0);
         progress.setMaxWidth(Double.MAX_VALUE);
         progress.setMinHeight(4);
         progress.setPrefHeight(4);
         progress.setMaxHeight(4);
         VBox content = new VBox(12, top, bottom, progress);
+        progress.setVisible(!passFail);
+        progress.setManaged(!passFail);
         content.setMinWidth(0);
         content.setMaxHeight(110);
         Button card = new Button();
@@ -499,6 +522,32 @@ public class Main extends Application
         delete.setOnAction(event -> deleteCourse());
         actions.getChildren().addAll(back, edit, delete);
         heading.getChildren().add(actions);
+
+        if (isPassFail(selectedCourse))
+        {
+            PassFailStatus status = selectedCourse.getPassFailStatus();
+            page.getChildren().addAll(heading, new HBox(14,
+                    metricCard("STATUS", status.name(), "Pass/Fail grading", "status-" + status.name().toLowerCase(Locale.ROOT)),
+                    metricCard("GRADE POINTS", gradePointsText(selectedCourse), selectedCourse.contributesToGPA() ? "Counts toward GPA" : "Excluded from GPA", ""),
+                    metricCard("CREDITS", formatCredits(selectedCourse.getCredit()), "Course value", "")));
+            VBox panel = new VBox(14);
+            panel.getStyleClass().add("panel");
+            Label explanation = label("Choose the final course status manually. Numerical grades are not used for GPA in this mode. Existing assignments are retained if you switch back to Standard.", "muted-text");
+            ComboBox<PassFailStatus> statusChoice = new ComboBox<>(FXCollections.observableArrayList(PassFailStatus.values()));
+            statusChoice.setValue(status);
+            Button save = new Button("Save status");
+            save.getStyleClass().add("button-primary");
+            save.setOnAction(event -> runAction(() -> {
+                service.updateCourse(selectedSemester.getID(), selectedCourse.getID(), selectedCourse.getName(), selectedCourse.getCredit(), GradingType.PASS_FAIL, statusChoice.getValue());
+                showCourseDetails();
+            }));
+            HBox controls = new HBox(10, statusChoice, save);
+            controls.setAlignment(Pos.CENTER_LEFT);
+            panel.getChildren().addAll(label("Pass/Fail status", "panel-title"), explanation, controls);
+            page.getChildren().add(panel);
+            showPage(scrollable(page));
+            return;
+        }
 
         HBox courseMetrics = new HBox(14,
                 metricCard("CURRENT GRADE", selectedCourse.hasGrade() ? grade(selectedCourse.calculateGrade()) : "--", "Weighted category average", "metric-accent"),
@@ -852,10 +901,11 @@ public class Main extends Application
         name.setPromptText("e.g. Introduction to Biology");
         TextField credits = new TextField();
         credits.setPromptText("e.g. 3");
-        GridPane fields = formGrid(new String[]{"Course name", "Credits"}, name, credits);
+        ComboBox<GradingType> type = gradingTypeChoice(GradingType.STANDARD);
+        GridPane fields = formGrid(new String[]{"Course name", "Credits", "Grading type"}, name, credits, type);
         showForm("Add course", fields).ifPresent(button -> runAction(() ->
         {
-            service.createCourse(selectedSemester.getID(), name.getText().trim(), parseNumber(credits, "Credits"));
+            service.createCourse(selectedSemester.getID(), name.getText().trim(), parseNumber(credits, "Credits"), type.getValue());
             showDashboard();
         }));
     }
@@ -864,14 +914,19 @@ public class Main extends Application
     {
         TextField name = new TextField(selectedCourse.getName());
         TextField credits = new TextField(formatNumber(selectedCourse.getCredit()));
-        showForm("Edit course", formGrid(new String[]{"Course name", "Credits"}, name, credits))
+        ComboBox<GradingType> type = gradingTypeChoice(selectedCourse.getGradingType());
+        ComboBox<PassFailStatus> status = new ComboBox<>(FXCollections.observableArrayList(PassFailStatus.values()));
+        status.setValue(isPassFail(selectedCourse) ? selectedCourse.getPassFailStatus() : PassFailStatus.PENDING);
+        status.disableProperty().bind(type.valueProperty().isNotEqualTo(GradingType.PASS_FAIL));
+        showForm("Edit course", formGrid(new String[]{"Course name", "Credits", "Grading type", "Pass/Fail status"}, name, credits, type, status))
                 .ifPresent(button -> runAction(() ->
                 {
                     service.updateCourse(
                             selectedSemester.getID(),
                             selectedCourse.getID(),
                             name.getText().trim(),
-                            parseNumber(credits, "Credits"));
+                            parseNumber(credits, "Credits"), type.getValue(),
+                            type.getValue() == GradingType.PASS_FAIL ? status.getValue() : PassFailStatus.PENDING);
                     showCourseDetails();
                 }));
     }
@@ -1001,7 +1056,22 @@ public class Main extends Application
         });
     }
 
-    private GridPane formGrid(String[] labels, TextField... fields)
+    private ComboBox<GradingType> gradingTypeChoice(GradingType initial)
+    {
+        ComboBox<GradingType> choice = new ComboBox<>(FXCollections.observableArrayList(GradingType.values()));
+        choice.setConverter(new javafx.util.StringConverter<GradingType>() {
+            public String toString(GradingType value) {
+                return value == null ? "" : value == GradingType.PASS_FAIL ? "Pass/Fail" : "Standard";
+            }
+            public GradingType fromString(String value) {
+                return "Pass/Fail".equals(value) ? GradingType.PASS_FAIL : GradingType.STANDARD;
+            }
+        });
+        choice.setValue(initial);
+        return choice;
+    }
+
+    private GridPane formGrid(String[] labels, Region... fields)
     {
         GridPane grid = new GridPane();
         grid.setHgap(14);
@@ -1019,7 +1089,8 @@ public class Main extends Application
         for (int i = 0; i < labels.length; i++)
         {
             grid.add(label(labels[i], "form-label"), 0, i);
-            TextField field = fields[i];
+            Region field = fields[i];
+            field.setMaxWidth(Double.MAX_VALUE);
             field.setPrefWidth(280);
             grid.add(field, 1, i);
         }

@@ -153,3 +153,9 @@
 .course-grade { -fx-font-size: 24px; }
 .progress-bar > .bar { -fx-background-color: linear-gradient(to right, #800000, #d41428); -fx-padding: 2; }
 .progress-bar > .track { -fx-background-color: #35353b; }
+
+/* Pass/Fail status accents */
+.course-grade.status-pass, .status-pass .metric-value { -fx-text-fill: #9bc9a8; }
+.course-grade.status-fail, .status-fail .metric-value { -fx-text-fill: #ef6573; }
+.course-grade.status-pending, .status-pending .metric-value { -fx-text-fill: #a8a8b0; }
+.course-grade.status-pending { -fx-font-size: 18px; }

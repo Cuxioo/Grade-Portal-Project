@@ -75,7 +75,7 @@ public class Semester
         for(int i = 0; i < courses.size(); i++)
         {
             Course course = courses.get(i);
-            if(!course.hasGrade())
+            if(!course.contributesToGPA())
             {
                 continue;
             }
@@ -99,7 +99,7 @@ public class Semester
         double cred = 0;
         for(Course course : courses)
         {
-            if(course.hasGrade())
+            if(course.contributesToGPA())
             {
                 cred += course.getCredit();
             }

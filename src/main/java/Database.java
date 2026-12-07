@@ -1,4 +1,6 @@
 
+import java.io.IOException;
+import java.nio.file.Files;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
@@ -6,12 +8,16 @@ import java.sql.Statement;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.ArrayList;
+import java.nio.file.Path;
+import java.nio.file.Files;
+import java.io.IOException;
+import java.util.Locale;
 
 public class Database{
 
-    private static final String URL =
-            "jdbc:sqlite:database/portal.db";
+    private static final String URL = getDatabaseURL();
 
     public static Connection getConnection() throws SQLException {
         Connection connection = DriverManager.getConnection(URL);
@@ -42,6 +48,8 @@ public class Database{
                 name TEXT NOT NULL,
                 credits REAL NOT NULL,
                 semester_id INTEGER NOT NULL,
+                grading_type TEXT NOT NULL DEFAULT 'STANDARD',
+                pass_fail_status TEXT NOT NULL DEFAULT 'PENDING',
                 FOREIGN KEY (semester_id) REFERENCES semesters(id)
                 ON DELETE CASCADE
             );
@@ -79,6 +87,8 @@ public class Database{
             statement.executeUpdate(assignmentsSQL);
         }
 
+        migrateCoursesTable();
+
     }
 
     public static void saveSemester(Semester semester) throws SQLException
@@ -101,13 +111,15 @@ public class Database{
 
     public static void saveCourse(Course course, int semesterID) throws SQLException
     {
-        String sql = "INSERT INTO courses (name, credits, semester_id) VALUES (?, ?, ?)";
+        String sql = "INSERT INTO courses (name, credits, semester_id, grading_type, pass_fail_status) VALUES (?, ?, ?, ?, ?)";
         try(Connection conn = getConnection();
             PreparedStatement pstmt = conn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS))
             {
                 pstmt.setString(1, course.getName());
                 pstmt.setDouble(2, course.getCredit());
                 pstmt.setInt(3, semesterID);
+                pstmt.setString(4, course.getGradingType().name());
+                pstmt.setString(5, course.getPassFailStatus().name());
                 pstmt.executeUpdate();
 
                 try (ResultSet keys = pstmt.getGeneratedKeys()) {
@@ -193,9 +205,10 @@ public class Database{
                     {
                         Course course = new Course(rs.getString("name"), rs.getDouble("credits"));
                         course.setID(rs.getInt("id"));
+                        course.setGradingType(GradingType.valueOf(rs.getString("grading_type")));
+                        course.setPassFailStatus(PassFailStatus.valueOf(rs.getString("pass_fail_status")));
                         courses.add(course);
                     }
-
                 }
             }
             return courses;
@@ -286,13 +299,15 @@ public class Database{
 
     public static void updateCourse(Course course) throws SQLException
     {
-        String sql = "UPDATE courses SET name = ?, credits = ? WHERE id = ?";
+        String sql = "UPDATE courses SET name = ?, credits = ?, grading_type = ?, pass_fail_status = ? WHERE id = ?";
         try(Connection conn = getConnection();
             PreparedStatement pstmt = conn.prepareStatement(sql))
             {
                 pstmt.setString(1, course.getName());
                 pstmt.setDouble(2, course.getCredit());
-                pstmt.setInt(3, course.getID());
+                pstmt.setString(3, course.getGradingType().name());
+                pstmt.setString(4, course.getPassFailStatus().name());
+                pstmt.setInt(5, course.getID());
                 int rowsAffected = pstmt.executeUpdate();
                 if(rowsAffected == 0)
                 {
@@ -394,6 +409,86 @@ public class Database{
                     throw new SQLException("Semester does not exist.");
                 }
             }
+    }
+
+    private static void migrateCoursesTable() throws SQLException
+    {
+        boolean hasGradingType = false;
+        boolean hasPassFailStatus = false;
+
+        String sql = "PRAGMA table_info(courses)";
+
+        try (Connection conn = getConnection();
+            Statement stmt = conn.createStatement())
+        {
+            try (ResultSet rs = stmt.executeQuery(sql))
+            {
+                while (rs.next())
+                {
+                    String columnName = rs.getString("name");
+
+                    if(columnName.equals("grading_type"))
+                    {
+                        hasGradingType = true;
+                    }
+                    if(columnName.equals("pass_fail_status"))
+                    {
+                        hasPassFailStatus = true;
+                    }
+                }
+            }
+
+            if(!hasGradingType)
+            {
+                stmt.executeUpdate("ALTER TABLE courses ADD COLUMN grading_type TEXT NOT NULL DEFAULT 'STANDARD'");
+            }
+            
+            if(!hasPassFailStatus)
+            {
+                stmt.executeUpdate("ALTER TABLE courses ADD COLUMN pass_fail_status TEXT NOT NULL DEFAULT 'PENDING'");
+            }
+        }
+    }
+
+    private static String getDatabaseURL()
+    {
+        String os = System.getProperty("os.name").toLowerCase(Locale.ROOT);
+
+        String home = System.getProperty("user.home");
+
+        Path directory;
+
+        if (os.contains("win"))
+        {
+            String localAppData = System.getenv("LOCALAPPDATA");
+
+            directory = localAppData != null
+                    ? Path.of(localAppData, "GradePortal")
+                    : Path.of(home, "GradePortal");
+        }
+        else if (os.contains("mac"))
+        {
+            directory = Path.of(
+                    home, "Library", "Application Support", "GradePortal"
+            );
+        }
+        else
+        {
+            directory = Path.of(home, ".local", "share", "GradePortal");
+        }
+
+        try
+        {
+            Files.createDirectories(directory);
+        }
+        catch (IOException e)
+        {
+            throw new IllegalStateException(
+                    "Could not create database directory.", e
+            );
+        }
+
+        return "jdbc:sqlite:" + directory.resolve("portal.db");
     }
 
 }

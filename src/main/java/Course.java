@@ -8,6 +8,8 @@ public class Course
     private String name;
     private double credits;
     private List<GradingCategory> gradingCategory;
+    private GradingType gradingType;
+    private PassFailStatus passFailStatus;
 
     public Course(String name, double credits)
     {
@@ -15,6 +17,8 @@ public class Course
         this.name = name;
         this.gradingCategory = new ArrayList<>();
         setCredit(credits);
+        this.gradingType = GradingType.STANDARD;
+        this.passFailStatus = PassFailStatus.PENDING;
     }
 
     public void addGradingCategory(GradingCategory a)
@@ -222,8 +226,31 @@ public class Course
         }
     }
 
+    public boolean contributesToGPA()
+    {
+        if(this.gradingType == GradingType.STANDARD)
+        {
+            return hasGrade();
+        }
+        else
+        {
+            return this.passFailStatus == PassFailStatus.FAIL;
+        }
+    }
+
     public double getGPA()
     {
+        if(gradingType == GradingType.PASS_FAIL)
+        {
+            if(passFailStatus == PassFailStatus.FAIL)
+            {
+                return 0.0;
+            }
+            else
+            {
+                throw new IllegalStateException("Passed or pending pass/fail courses do not contribute to GPA.");
+            }
+        }
         double tempAVG = calculateGrade();
         if(!Double.isFinite(tempAVG))
         {
@@ -307,6 +334,33 @@ public class Course
     public double getCredit()
     {
         return credits;
+    }
+
+    public void setGradingType(GradingType type)
+    {
+        if(type == null)
+        {
+            throw new IllegalArgumentException("Invalid type");
+        }
+        this.gradingType = type;
+    }
+    public GradingType getGradingType()
+    {
+        return this.gradingType;
+    }
+
+    public void setPassFailStatus(PassFailStatus status)
+    {
+        if(status == null)
+        {
+            throw new IllegalArgumentException("Invalid status");
+        }
+        this.passFailStatus = status;
+    }
+
+    public PassFailStatus getPassFailStatus()
+    {
+        return this.passFailStatus;
     }
 
     public void setID(int id)

@@ -57,9 +57,10 @@ public class Service
         original.setName(newName);
     }
 
-    public Course createCourse(int semesterId, String name, double cred) throws SQLException
+    public Course createCourse(int semesterId, String name, double cred, GradingType gradingType) throws SQLException
     {
         Course course = new Course(name, cred);
+        course.setGradingType(gradingType);
         Semester semester = getSemesterByID(semesterId);
         semester.validateCourse(course);
         Database.saveCourse(course, semesterId);
@@ -67,15 +68,31 @@ public class Service
         return course;
     }
 
-    public void updateCourse(int semesterId, int courseId, String name, double cred ) throws SQLException
+    public Course createCourse(int semesterId, String name, double cred) throws SQLException
+    {
+        return createCourse(semesterId, name, cred, GradingType.STANDARD);
+    }
+
+    public void updateCourse(int semesterId, int courseId, String name, double cred, GradingType gradingType, PassFailStatus passFailStatus) throws SQLException
     {
         Semester originalSem = getSemesterByID(semesterId);
         Course originalCourse = originalSem.getCourseByID(courseId);
         Course temp = new Course(name, cred);
+        temp.setGradingType(gradingType);
+        temp.setPassFailStatus(passFailStatus);
         temp.setID(courseId);
         Database.updateCourse(temp);
         originalCourse.setName(name);
         originalCourse.setCredit(cred);
+        originalCourse.setGradingType(gradingType);
+        originalCourse.setPassFailStatus(passFailStatus);
+    }
+
+    public void updateCourse(int semesterId, int courseId, String name, double cred) throws SQLException
+    {
+        Semester originalSem = getSemesterByID(semesterId);
+        Course originalCourse = originalSem.getCourseByID(courseId);
+        updateCourse(semesterId, courseId, name, cred, originalCourse.getGradingType(), originalCourse.getPassFailStatus());
     }
 
     public void deleteCourse(int semesterID, int courseID) throws SQLException
